@@ -1,0 +1,15 @@
+{
+  "name": "orchestra-agent",
+  "version": "0.2.0",
+  "description": "Windows 네이티브 모델 라우팅 코딩 에이전트: 초안 + 0토큰 게이트 (+ 중요 작업은 상위 모델 검토 1회) + 새 대화 수정 + 자동 롤백",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "probe": "node src/web-probe.mjs",
+    "release": "node scripts/build-release.mjs"
+  }
+}

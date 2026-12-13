@@ -1,0 +1,45 @@
+# 비밀 값
+.env
+.env.*
+!.env.example
+
+# 앱이 만드는 기록 (사용량, 마지막 작업 폴더)
+data/
+traces.jsonl
+
+# 작업 폴더에 생기는 실행 기록
+.orchestra/
+
+# 빌드 결과와 배포 파일 (GitHub Release 로만 배포)
+dist/
+*.exe
+*.zip
+runtime/
+windows/**/bin/
+windows/**/obj/
+
+node_modules/
+*.log
+
+# .NET 빌드 산출물 (어느 위치든)
+bin/
+obj/
+.vs/
+*.user
+
+# 서버 기록
+server.log
+
+# 임시 파일
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS 찌꺼기
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store

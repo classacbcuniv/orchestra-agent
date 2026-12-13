@@ -1,0 +1,16 @@
+{
+  "note": "팩트챗 API Gateway 단가표. 단위는 100만 토큰당 달러이며 1 크레딧 = 0.001 달러로 환산한다. 단가가 바뀌면 이 파일만 고치면 된다. 모델 이름은 앞부분이 맞으면 같은 단가를 쓴다(예: gemini-4-hydrogen-high → gemini-4-hydrogen). cache_read 는 캐시에서 읽은 입력의 단가다(Sonnet 5.5 · Opus 5.5 는 입력의 5%). 캐시에 새로 적는 입력은 cache_write 를 적으면 그 값, 없으면 입력 단가의 1.25배로 계산한다.",
+  "creditsPerUsd": 1000,
+  "models": {
+    "claude-fable-5-2": { "input": 8, "output": 40, "cache_read": 0.2 },
+    "claude-opus-5-5": { "input": 4, "output": 20, "cache_read": 0.2 },
+    "claude-sonnet-5-5": { "input": 2, "output": 10, "cache_read": 0.1 },
+    "claude-haiku-5-5": { "input": 0.1, "output": 0.5, "cache_read": 0.01 },
+    "gpt-6.1-sol": { "input": 2, "output": 10, "cache_read": 0.1 },
+    "gpt-6.1-terra": { "input": 1, "output": 5, "cache_read": 0.05, "cache_write": 1.25 },
+    "gpt-6-luna": { "input": 0.1, "output": 0.5, "cache_read": 0.01 },
+    "gemini-4-neon": { "input": 3, "output": 15, "cache_read": 0.15 },
+    "gemini-4-hydrogen": { "input": 1.5, "output": 7.5, "cache_read": 0.075 }
+  },
+  "fallback": { "input": 8, "output": 40, "cache_read": 0.2 }
+}

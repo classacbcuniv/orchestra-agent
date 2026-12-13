@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="only light" id="color-scheme">
+  <meta name="darkreader-lock">
+  <title>Orchestra Agent</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=Nanum+Gothic+Coding:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="oc" id="orchestra" data-view="dev">
+  <div class="shell">
+    <header>
+      <div class="head-left">
+        <span class="num brand">Orchestra</span>
+        <div class="tabs" id="view-tabs" role="group" aria-label="화면 고르기">
+          <span class="tab-thumb" aria-hidden="true"></span>
+          <button type="button" class="tab" id="tab-plan" aria-pressed="false" title="무엇을 만들지 AI와 이야기하며 정합니다">기획</button>
+          <button type="button" class="tab" id="tab-dev" aria-pressed="true" title="정한 것을 만들고 점검합니다">개발</button>
+        </div>
+      </div>
+      <div class="head-right">
+        <button type="button" class="ghost" id="open-tour" title="처음 쓰는 분을 위한 둘러보기를 다시 봅니다">[둘러보기]</button>
+        <button type="button" class="theme-toggle" id="live-gate" role="switch" aria-checked="false"><span>라이브 게이트</span><span class="live-track" aria-hidden="true"><span class="live-knob"></span></span></button>
+        <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" title="화면을 어두운 색으로 바꿉니다. 다시 누르면 밝은 색으로 돌아옵니다."><span>다크 모드</span><span class="live-track" aria-hidden="true"><span class="live-knob"></span></span></button>
+        <button class="ghost key-chip" type="button" id="open-settings" aria-haspopup="dialog"><span class="sdot" id="key-dot"></span><span id="key-chip-text">API 키 확인 중</span></button>
+      </div>
+    </header>
+    <section class="hero" aria-label="현재 작업">
+      <h1 id="hero-title" class="rise">할 일을 기다리고 있어요</h1>
+      <div id="hero-sub" class="hero-sub rise"><span class="sdot" hidden></span><span></span></div>
+      <div class="tl-wrap rise dev-only"><div class="tl" id="timeline"></div></div>
+      <div class="plan-count rise plan-only" id="plan-count"><span class="pc-dots" id="plan-dots" aria-hidden="true"></span><span class="pc-text"><b id="plan-count-now"></b><span id="plan-count-rest"></span></span></div>
+    </section>
+    <div class="workspace">
+      <button type="button" class="team-open dev-only" id="team-open" aria-controls="team-panel" aria-expanded="false" aria-label="팀 보기" title="팀 보기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+      <aside class="team-panel dev-only" id="team-panel" aria-label="팀">
+        <div class="team-head"><span class="small-heading">팀</span><button type="button" class="team-close" id="team-close" aria-label="팀 닫기" title="닫기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button></div>
+        <div id="agents" class="team"><span class="hl" id="team-highlight" aria-hidden="true"></span></div>
+      </aside>
+      <main class="rise">
+        <div class="cli plan-box plan-only" id="plan-box">
+          <div class="cli-top">
+            <span class="cli-heading"><span class="plan-top-title">기획 대화</span><span id="plan-model"></span></span>
+            <div class="cli-controls">
+              <button class="ghost" type="button" id="plan-reset" hidden>[처음부터]</button>
+              <button class="ghost" type="button" id="plan-view-brief" hidden>[기획서 보기]</button>
+            </div>
+          </div>
+          <div class="cli-scroll" id="plan-scroll" tabindex="0" aria-label="기획 대화">
+            <div class="cli-body" id="plan-body">
+              <div id="plan-lines" aria-live="polite"></div>
+              <div class="ln say cli-thinking" id="plan-thinking" hidden><span class="g">✻</span><span class="t"><span>생각하고 있어요</span><span class="caret" aria-hidden="true"></span></span></div>
+              <div class="ln fail" id="plan-error" role="alert" hidden><span class="g">✕</span><span class="t" id="plan-error-text"></span></div>
+            </div>
+          </div>
+          <div class="command-shell">
+            <form class="crow" id="plan-form">
+              <span class="prompt" aria-hidden="true">›</span>
+              <label for="plan-cmd" class="sr">기획 대화 입력</label>
+              <textarea id="plan-cmd" class="cmd-input" rows="1" autocomplete="off" placeholder="무엇을 만들고 싶은지 편하게 적어 주세요"></textarea>
+              <button class="btn plan-enough" type="button" id="plan-enough" title="더 묻지 않고, 지금까지 들은 것으로 기획서를 마무리해 바로 만들기 시작합니다" hidden>이 정도면 됐어요 · 만들기</button>
+              <button class="credit-btn" type="button" id="plan-credit-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="credit-pop" aria-label="팩트챗 크레딧">
+                <span class="drop" aria-hidden="true"><b></b></span>
+              </button>
+              <button class="send" type="submit" id="plan-send" aria-label="보내기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg></button>
+            </form>
+          </div>
+        </div>
+        <div class="cli dev-only" id="cli">
+          <div class="cli-top">
+            <span class="cli-heading"><span id="stage-label">전체 로그</span><span id="stage-owner"></span></span>
+            <div class="cli-controls">
+              <span id="line-count"></span>
+              <button class="ghost" type="button" id="expand-all" aria-pressed="false">[전체 펼치기]</button>
+              <button class="ghost" type="button" id="stop-job" hidden>[중지]</button>
+            </div>
+            <span class="sweep" id="stage-sweep" aria-hidden="true"></span>
+          </div>
+          <div class="notice" id="notice" role="status" hidden>
+            <div class="notice-copy"><strong id="notice-title"></strong><span id="notice-text"></span></div>
+            <button class="btn pri" type="button" id="notice-action"></button>
+          </div>
+          <div class="cli-scroll" id="cli-scroll" tabindex="0" aria-label="실시간 로그">
+            <div class="cli-body" id="cli-body">
+              <div id="cli-lines"></div>
+              <div id="cli-live" aria-hidden="true"></div>
+              <div class="ln say cli-thinking" id="cli-thinking" hidden><span class="g">✻</span><span class="t"><span id="cli-thinking-text"></span><span class="caret" aria-hidden="true"></span></span></div>
+              <section class="fin-card" id="fin-card" aria-label="작업 결과" hidden>
+                <button type="button" class="fin-shot" id="fin-shot" title="점검할 때 찍은 화면을 크게 봅니다" hidden><img id="fin-img" alt="점검할 때 찍은 결과 화면"></button>
+                <div class="fin-copy">
+                  <strong class="fin-title" id="fin-title"></strong>
+                  <div class="fin-stats" id="fin-stats"></div>
+                  <div class="fin-note" id="fin-note" hidden></div>
+                  <div class="fin-actions">
+                    <button type="button" class="btn pri" id="fin-open">결과물 열기</button>
+                    <button type="button" class="btn" id="fin-more">이어서 고치기</button>
+                    <div class="fin-links" id="fin-links">
+                      <button type="button" class="ghost" id="fin-undo">[되돌리기]</button>
+                      <button type="button" class="ghost" id="fin-undo-cancel" hidden>[취소]</button>
+                      <button type="button" class="ghost" id="fin-report">[보고서]</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <div class="ln say cli-empty" id="cli-empty"><span class="g"></span><span class="t">요청을 적으면 만드는 방식과 예상 크레딧을 먼저 보여 드려요.</span></div>
+              <div class="examples" id="examples" hidden>
+                <div class="examples-title" id="examples-title">이런 걸 시켜 보세요</div>
+                <div class="examples-list" id="examples-list"></div>
+              </div>
+            </div>
+          </div>
+          <button class="ghost to-latest" type="button" id="to-latest" hidden>↓ 최신 로그로</button>
+          <section class="credit-pop" id="credit-pop" role="dialog" aria-label="팩트챗 크레딧 자세히" hidden>
+            <div class="cp-head"><strong>팩트챗 크레딧</strong><button class="ghost" type="button" id="credit-refresh">[새로 고침]</button></div>
+            <div class="cp-main"><span class="cp-big num" id="cp-remaining">—</span><span class="cp-of" id="cp-of"></span><span class="cp-used" id="cp-used"></span></div>
+            <span class="ub cp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="credit-bar"><b id="cp-fill"></b></span>
+            <div class="cp-source" id="cp-source" role="status" aria-live="polite"></div>
+            <div class="cp-section" id="cp-live" hidden>
+              <div class="cp-title"><span>계정 잔액</span></div>
+              <div id="cp-live-rows"></div>
+            </div>
+            <div class="cp-section">
+              <div class="cp-title"><span>이 앱이 쓴 양</span><span>이번 달</span></div>
+              <div id="cp-app-rows"></div>
+            </div>
+            <div class="cp-section" id="cp-gw" hidden>
+              <div class="cp-title"><span>게이트웨이 기록</span><span id="cp-gw-range"></span></div>
+              <div id="cp-gw-rows"></div>
+            </div>
+          </section>
+          <div class="command-shell">
+            <section class="route-card" id="route-card" aria-label="모드와 초안 모델 선택" hidden>
+              <div class="route-head"><strong>어떻게 만들지 확인해 주세요</strong><span id="route-reasons"></span></div>
+              <div class="route-group" id="mode-label">만드는 방식</div>
+              <div class="route-options" id="route-options" role="radiogroup" aria-labelledby="mode-label"></div>
+              <div class="route-group" id="draft-label">만드는 모델</div>
+              <div class="route-options" id="draft-options" role="radiogroup" aria-labelledby="draft-label"></div>
+              <div class="route-actions">
+                <span class="route-note">예상 크레딧은 어림값입니다.</span>
+                <button class="btn" type="button" id="route-cancel">취소</button>
+                <button class="btn pri" type="button" id="route-start">이대로 시작</button>
+              </div>
+            </section>
+            <form class="crow" id="command-form">
+              <span class="prompt" aria-hidden="true">›</span>
+              <label for="oc-cmd" class="sr">요청 입력</label>
+              <textarea id="oc-cmd" class="cmd-input" rows="1" autocomplete="off" placeholder="만들거나 고칠 것을 적어 주세요"></textarea>
+              <button class="credit-btn" type="button" id="credit-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="credit-pop" aria-label="팩트챗 크레딧">
+                <span class="drop" id="credit-drop" aria-hidden="true"><b></b></span>
+              </button>
+              <button class="send" type="submit" id="send" aria-label="요청 보내기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg></button>
+            </form>
+          </div>
+        </div>
+      </main>
+      <div class="side">
+      <aside class="folder rise" aria-label="작업 폴더">
+        <div class="folder-heading">
+          <span>작업 폴더</span>
+          <span class="folder-actions"><button type="button" class="ghost folder-change" id="open-folder" title="작업 폴더를 파일 탐색기로 엽니다">[열기]</button><button type="button" class="ghost folder-change" id="change-folder" aria-haspopup="dialog">[변경]</button></span>
+        </div>
+        <div class="folder-name mono" id="repo-name" title="">—</div>
+        <button type="button" class="btn result-btn" id="open-result" disabled>[결과물 열기]</button>
+        <div class="ftree" id="file-tree"></div>
+        <div class="tree-empty" id="tree-empty" hidden></div>
+      </aside>
+      <aside class="history rise dev-only" aria-label="지난 작업">
+        <div class="small-heading history-heading">지난 작업</div>
+        <div id="done" class="done-list"></div>
+      </aside>
+      <aside class="history heard rise plan-only" aria-label="지금까지 들은 것">
+        <div class="small-heading history-heading">지금까지 들은 것</div>
+        <div id="heard" class="heard-list"></div>
+      </aside>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="modal" id="settings-modal" aria-labelledby="settings-title">
+    <form method="dialog" class="modal-body" id="settings-form">
+      <h2 id="settings-title">팩트챗 API 키</h2>
+      <p class="modal-text">키는 <span class="mono">.env</span> 파일에 저장됩니다.</p>
+      <div class="field-row"><span class="field-label">지금 키</span><span class="mono" id="key-masked">없음</span></div>
+      <div class="field-row"><span class="field-label">상태</span><span id="key-state" role="status">—</span></div>
+      <label class="field-label" for="key-input">새 키 입력</label>
+      <input class="field" id="key-input" type="password" autocomplete="off" spellcheck="false" placeholder="발급받은 API 키를 붙여 넣으세요">
+      <div class="modal-msg" id="key-msg" role="status" aria-live="polite"></div>
+      <dl class="facts">
+        <div><dt>게이트웨이</dt><dd class="mono" id="fact-gateway">—</dd></div>
+        <div><dt>기본 초안 모델</dt><dd class="mono" id="fact-draft">—</dd></div>
+        <div><dt>시안 초안 모델</dt><dd class="mono" id="fact-design">—</dd></div>
+        <div><dt>검토 모델</dt><dd class="mono" id="fact-review">—</dd></div>
+        <div><dt>수정 모델</dt><dd class="mono" id="fact-fix">—</dd></div>
+        <div><dt>기획 모델</dt><dd class="mono" id="fact-plan">—</dd></div>
+        <div><dt>크레딧 한도</dt><dd class="mono" id="fact-budget">—</dd></div>
+      </dl>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="settings-close">닫기</button>
+        <button class="btn pri" type="submit" id="key-save">저장하고 연결 테스트</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="folder-modal" aria-labelledby="folder-title">
+    <form method="dialog" class="modal-body" id="folder-form">
+      <h2 id="folder-title">작업 폴더 설정</h2>
+      <p class="modal-text">에이전트는 이 폴더 안에서만 파일을 읽고 씁니다. 전체 경로를 적거나 찾아보기로 고르세요.</p>
+      <label class="field-label" for="folder-input">폴더 경로</label>
+      <div class="field-with-btn">
+        <input class="field" id="folder-input" type="text" autocomplete="off" spellcheck="false" placeholder="예: C:\작업\내 프로젝트">
+        <button class="btn" type="button" id="folder-pick">찾아보기</button>
+      </div>
+      <div class="recent" id="folder-recent" hidden><span class="field-label">최근 폴더</span><div id="folder-recent-list"></div></div>
+      <div class="modal-msg" id="folder-msg" role="alert"></div>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="folder-force" hidden>작업을 중지하고 바꾸기</button>
+        <button class="btn" type="button" id="folder-close">닫기</button>
+        <button class="btn pri" type="submit" id="folder-save">이 폴더로 설정</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal wide" id="file-modal" aria-labelledby="file-title">
+    <div class="modal-body">
+      <h2 class="mono" id="file-title">—</h2>
+      <pre class="file-text" id="file-text" tabindex="0"></pre>
+      <img class="file-image" id="file-image" alt="" hidden>
+      <div class="modal-actions"><button class="btn" type="button" id="file-close">닫기</button></div>
+    </div>
+  </dialog>
+
+  <div class="tour" id="tour" hidden>
+    <div class="tour-hole" id="tour-hole" aria-hidden="true"></div>
+    <section class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text">
+      <div class="tour-step" id="tour-step"></div>
+      <h2 id="tour-title"></h2>
+      <p class="tour-text" id="tour-text"></p>
+      <p class="tour-tip" id="tour-tip" hidden></p>
+      <div class="tour-foot">
+        <div class="tour-dots" id="tour-dots" aria-hidden="true"></div>
+        <button type="button" class="ghost" id="tour-skip">건너뛰기</button>
+        <button type="button" class="btn" id="tour-prev">이전</button>
+        <button type="button" class="btn pri" id="tour-next">다음</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="view-wash" id="view-wash" aria-hidden="true" hidden></div>
+  <div class="sr" id="live" role="status" aria-live="polite"></div>
+</div>
+</body>
+</html>
